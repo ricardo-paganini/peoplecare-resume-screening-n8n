@@ -1,0 +1,13 @@
+# Credenciais e variáveis de ambiente
+.env
+*.env
+credentials*.json
+*_credentials.json
+
+# Exports do n8n com dados fixados (pinData)
+*_pinned.json
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+desktop.ini

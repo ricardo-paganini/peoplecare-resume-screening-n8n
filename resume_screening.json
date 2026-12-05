@@ -1,0 +1,1067 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "httpMethod": [
+          "POST"
+        ],
+        "path": "vaga",
+        "options": {}
+      },
+      "id": "95c2b081-97e8-44d8-bfaf-de8bdd0788a1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -368,
+        0
+      ],
+      "webhookId": "d87ddc79-5ef0-43d8-abbb-a35f8227f652"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5cf7f98a-b34c-4944-9590-e452c4606837",
+              "name": "nome_completo",
+              "value": "={{ $json.body.data.fields[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "f4a8fb84-a110-43c4-96bf-f2c85c0d0067",
+              "name": "email",
+              "value": "={{ $json.body.data.fields[1].value }}",
+              "type": "string"
+            },
+            {
+              "id": "b14120df-a59e-410d-9a00-469a4b084be2",
+              "name": "celular",
+              "value": "={{ $json.body.data.fields[2].value }}",
+              "type": "string"
+            },
+            {
+              "id": "480993bc-9a13-4208-ab54-350e6428b241",
+              "name": "residencia_sao_pedro",
+              "value": "={{ $json.body.data.fields[3].options.find(o => o.id === $json.body.data.fields[3].value[0]).text }}",
+              "type": "string"
+            },
+            {
+              "id": "3a21fbf3-bda7-4e8b-8c1a-f37c906c848c",
+              "name": "modalidade_pj",
+              "value": "={{ $json.body.data.fields[4].options.find(o => o.id === $json.body.data.fields[4].value[0]).text }}",
+              "type": "string"
+            },
+            {
+              "id": "b1a71089-d13b-4668-9489-6902c38ba216",
+              "name": "curriculo_anexo",
+              "value": "={{ $json.body.data.fields[5].value[0].url }}",
+              "type": "string"
+            },
+            {
+              "id": "32770fb4-c731-4cd3-96e5-ae7d68115168",
+              "name": "tamanho_do_anexo",
+              "value": "={{ $json.body.data.fields[5].value[0].size }}",
+              "type": "number"
+            },
+            {
+              "id": "5ea56911-d22d-4cd9-9931-1160e6858927",
+              "name": "extensao_documento",
+              "value": "={{ $json.body.data.fields[5].value[0].mimeType }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b4c3c699-bf6c-4948-a8d0-0458ebe7a25e",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e06259af-45dd-4df2-a69c-1d808c7cffad",
+              "leftValue": "={{ $json.residencia_sao_pedro }}",
+              "rightValue": "Sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "8b26da8f-cf49-4a6f-94b0-2e9d584ee09a",
+              "leftValue": "={{ $json.modalidade_pj }}",
+              "rightValue": "Sim",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "8731ca9f-2e6e-49c3-8669-652d68763ca9",
+              "leftValue": "={{ $json.tamanho_do_anexo }}",
+              "rightValue": 2000000,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "86bbf5e5-aa43-46a9-8a6c-db53a8d19b74",
+              "leftValue": "={{ $json.extensao_documento }}",
+              "rightValue": "pdf",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8464aa74-5d41-437c-9a1f-a1590018308a",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        32,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Edit Fields').item.json.curriculo_anexo }}",
+        "options": {}
+      },
+      "id": "4568516f-c903-4abc-93b1-577658345551",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        208,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "1400b57a-036e-48ab-9af8-d5fcd57b1d9e",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=# Dados do candidato\nNome: {{ $('Edit Fields').item.json.nome_completo }}\nEmail: {{ $('Edit Fields').item.json.email }}\n\nCelular: {{ $('Edit Fields').item.json.celular }}\n\nCurrículo:\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=# Contexto\nVocê é um especialista em recrutamento e seleção da PeopleCare,\nempresa de planos de saúde localizada em São Pedro, SP.\n\n# Descrição da vaga\nCargo: Analista de Dados Pleno\nRegime: Presencial em São Pedro, SP\n\nRequisitos obrigatórios:\n- Experiência comprovada com Power BI\n- Excel avançado\n- Experiência prévia em ambiente corporativo com análise de dados\n- Disponibilidade presencial em São Pedro, SP\n\nDiferenciais:\n- SQL intermediário ou avançado\n- Conhecimento em automação com N8N ou ferramentas similares\n- Experiência no setor de saúde ou seguros\n\nPerfil esperado:\nProfissional com experiência prática em análise de dados, que consegue\ntransformar números em decisões e se comunicar bem com áreas de negócio.\nOrganizado e comprometido com prazos.\n\n# Tarefa\nAvalie o currículo do candidato e retorne uma análise estruturada.\n\n## Critérios de classificação\n- Score maior ou igual a 8 → classificação: aprovado\n- Score maior ou igual a 7 e menor que 8 → classificação: revisar\n- Score menor que 7 → classificação: reprovado\n\n## Instruções de avaliação\n- Avalie aderência técnica aos requisitos obrigatórios e diferenciais\n- Avalie experiência em contexto corporativo real\n- Avalie clareza e organização do currículo como proxy de comunicação\n- Seja criterioso — score acima de 8 deve ser genuinamente forte\n\n# Restrições\n- Responda **APENAS** com JSON válido\n- **Não** inclua texto antes ou depois do JSON\n- **Não** use markdown nos campos de texto do JSON\n- Escreva todos os textos em português\n- **Não** invente informações que não estão no currículo\n\n# Formato de saída\n{\n  \"classificação\": \"aprovado\",\n  \"score\": 8.5,\n  \"justificativa\": \"texto corrido em 2-3 linhas explicando o score\",\n  \"pontos fortes\": [\"ponto 1\", \"ponto 2\", \"ponto 3\"],\n  \"pontos atenção\": [\"ponto 1\", \"ponto 2\"],\n  \"perguntas entrevista\": [\"pergunta 1\", \"pergunta 2\"]\n}\n"
+        }
+      },
+      "id": "68cc33f7-7397-41e0-8b4a-fa6d8cad728d",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        608,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "id": "ee169435-fbd8-4e94-8d95-e26e3e7000db",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        544,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"classificação\": \"aprovado\",\n  \"score\": 8.5,\n  \"justificativa\": \"texto corrido em 2-3 linhas explicando o score\",\n  \"pontos fortes\": [\"ponto 1\", \"ponto 2\", \"ponto 3\"],\n  \"pontos atenção\": [\"ponto 1\", \"ponto 2\"],\n  \"perguntas entrevista\": [\"pergunta 1\", \"pergunta 2\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        784,
+        192
+      ],
+      "id": "f22d8f84-038e-45d6-99a3-7a2b9f0fb8e2",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.score }}",
+                    "rightValue": 8,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    },
+                    "id": "89bb625d-ca02-49a1-8a31-57387c1d2a70"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "aprovado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "68593dcb-135b-4082-b3f7-eaaa960e94c7",
+                    "leftValue": "={{ $json.output.score }}",
+                    "rightValue": 7,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reprovado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9901547c-0df4-42de-86d4-15da4fdb1f0a",
+                    "leftValue": "={{ $json.output.score }}",
+                    "rightValue": 7,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": "={{ true }}",
+              "outputKey": "revisar"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        928,
+        -32
+      ],
+      "id": "c7c9e56c-2582-4a84-9c6e-72bb3a5c69f9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        -224
+      ],
+      "id": "47a767a6-6142-43c5-aa7a-8f7af4353190",
+      "name": "Wait",
+      "webhookId": "872f9dac-8632-4d88-96b9-860c2449569a"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Aplicação a Vagas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Aprovados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data": "={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy') }}",
+            "nome": "={{ $('Edit Fields').item.json.nome_completo }}",
+            "email": "={{ $('Edit Fields').item.json.email }}",
+            "celular": "={{ $('Edit Fields').item.json.celular }}",
+            "classificacao IA": "={{ $('AI Agent').item.json.output['classificação'] }}",
+            "score": "={{ $('AI Agent').item.json.output.score }}",
+            "justificativa": "={{ $('AI Agent').item.json.output.justificativa }}",
+            "perguntas entrevistas": "={{ $('AI Agent').item.json.output['perguntas entrevista'].join(' | ') }}",
+            "currículo": "={{ $('Edit Fields').item.json.curriculo_anexo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "classificacao IA",
+              "displayName": "classificacao IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "justificativa",
+              "displayName": "justificativa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "perguntas entrevistas",
+              "displayName": "perguntas entrevistas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currículo",
+              "displayName": "currículo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1424,
+        -224
+      ],
+      "id": "8c295dfd-a98f-437b-b4dd-c2a48d861371",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        -16
+      ],
+      "id": "adb99353-0734-4b24-95f7-42f728cd244e",
+      "name": "Wait1",
+      "webhookId": "2a1e95f6-a992-4fb1-97a0-510b60198931"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "Retorno sobre Processo Seletivo – Análise de Currículo",
+        "emailType": "text",
+        "message": "=Olá, {{ $('Edit Fields').item.json.nome_completo }}.  \n\nAgradecemos seu interesse em fazer parte da nossa equipe e por disponibilizar seu tempo para participar do nosso processo seletivo.  Após uma análise cuidadosa do seu currículo, informamos que, neste momento, seu perfil não foi selecionado para dar continuidade ao processo seletivo.  Ressaltamos que essa decisão não diminui suas qualificações e experiências profissionais. Manteremos seu currículo em nosso banco de talentos para futuras oportunidades que estejam alinhadas ao seu perfil.  Agradecemos novamente pelo interesse e desejamos sucesso em sua trajetória profissional. \n\nAtenciosamente, \nTime RH \nPeopleCare",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1424,
+        -16
+      ],
+      "id": "5b1ce51d-9c9b-45f8-968a-a96d7c471d58",
+      "name": "Send a message1",
+      "webhookId": "c8bf1e91-f36f-41c0-921f-d6f7a457e018"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "Retorno sobre Processo Seletivo – Currículo Aprovado",
+        "emailType": "text",
+        "message": "=Olá, {{ $('Edit Fields').item.json.nome_completo }}.  \n\nTemos o prazer de informar que seu currículo foi aprovado na etapa de análise e que seu perfil foi considerado compatível com os requisitos da oportunidade.  Gostaríamos de dar continuidade ao processo seletivo e, em breve, entraremos em contato para compartilhar as próximas etapas. \n\nAgradecemos seu interesse em fazer parte da nossa equipe e sua disponibilidade em participar do processo.  \n\nAtenciosamente, \nTime RH\nPeopleCare",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        -224
+      ],
+      "id": "88eb114b-5b11-461f-94ae-557dade8a98c",
+      "name": "Send a message",
+      "webhookId": "e846345a-6bd1-4701-a804-1b290b295293"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Aplicação a Vagas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1811820546,
+          "mode": "list",
+          "cachedResultName": "Reprovados",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1811820546"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data": "={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy') }}",
+            "nome": "={{ $('Edit Fields').item.json.nome_completo }}",
+            "email": "={{ $('Edit Fields').item.json.email }}",
+            "celular": "={{ $('Edit Fields').item.json.celular }}",
+            "classificacao IA": "={{ $('AI Agent').item.json.output['classificação'] }}",
+            "score": "={{ $('AI Agent').item.json.output.score }}",
+            "justificativa": "={{ $('AI Agent').item.json.output.justificativa }}",
+            "currículo": "={{ $('Edit Fields').item.json.curriculo_anexo }}",
+            "perguntas entrevistas": "={{ $('AI Agent').item.json.output['perguntas entrevista'].join(' | ') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "classificacao IA",
+              "displayName": "classificacao IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "justificativa",
+              "displayName": "justificativa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "perguntas entrevistas",
+              "displayName": "perguntas entrevistas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currículo",
+              "displayName": "currículo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        -16
+      ],
+      "id": "3c0f2bcb-5394-4d56-82f4-35091faa7745",
+      "name": "Append row in sheet1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Aplicação a Vagas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2040475664,
+          "mode": "list",
+          "cachedResultName": "Revisar",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=2040475664"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data": "={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy') }}",
+            "nome": "={{ $('Edit Fields').item.json.nome_completo }}",
+            "email": "={{ $('Edit Fields').item.json.email }}",
+            "celular": "={{ $('Edit Fields').item.json.celular }}",
+            "classificacao IA": "={{ $('AI Agent').item.json.output['classificação'] }}",
+            "score": "={{ $('AI Agent').item.json.output.score }}",
+            "justificativa": "={{ $('AI Agent').item.json.output.justificativa }}",
+            "currículo": "={{ $('Edit Fields').item.json.curriculo_anexo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "classificacao IA",
+              "displayName": "classificacao IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "justificativa",
+              "displayName": "justificativa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "perguntas entrevistas",
+              "displayName": "perguntas entrevistas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "currículo",
+              "displayName": "currículo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1184,
+        208
+      ],
+      "id": "ee019f90-1bea-4017-b3fc-5a9c1ff5e8cc",
+      "name": "Append row in sheet2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Aplicação a Vagas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1298939122,
+          "mode": "list",
+          "cachedResultName": "Fora dos requisitos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/SEU_ID_DA_PLANILHA/edit#gid=1298939122"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data": "={{ $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy') }}",
+            "nome": "={{ $('Edit Fields').item.json.nome_completo }}",
+            "email": "={{ $('Edit Fields').item.json.email }}",
+            "celular": "={{ $('Edit Fields').item.json.celular }}",
+            "reside_sao_pedro": "={{ $('Edit Fields').item.json.residencia_sao_pedro }}",
+            "aceita_pj": "={{ $('Edit Fields').item.json.modalidade_pj }}",
+            "currículo": "={{ $('Edit Fields').item.json.curriculo_anexo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reside_sao_pedro",
+              "displayName": "reside_sao_pedro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "aceita_pj",
+              "displayName": "aceita_pj",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currículo",
+              "displayName": "currículo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        144,
+        176
+      ],
+      "id": "11267bc0-4544-4abc-a972-b3f9b4564eef",
+      "name": "Append row in sheet3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
